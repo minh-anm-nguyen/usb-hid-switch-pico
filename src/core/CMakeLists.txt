@@ -23,7 +23,9 @@ add_library(hidswitch_core STATIC
     protocol/LinkPacket.cpp
     protocol/PacketCodec.cpp
     protocol/PacketFramer.cpp
-    protocol/RingBufferReader.cpp)
+    protocol/RingBufferReader.cpp
+    switching/ScreenLayout.cpp
+    switching/ScreenSwitchArbiter.cpp)
 
 add_library(hidswitch::core ALIAS hidswitch_core)
 
