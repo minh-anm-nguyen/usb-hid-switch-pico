@@ -1,0 +1,5 @@
+# Layers are added innermost first, so that the dependency direction is visible
+# in the order alone: utilities know nothing, the core knows the utilities, the
+# platform knows the core, and the application knows everything.
+
+add_subdirectory(util)

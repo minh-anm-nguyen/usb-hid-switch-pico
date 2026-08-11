@@ -7,7 +7,9 @@ add_executable(hidswitch_core_tests DoctestMain.cpp)
 
 target_link_libraries(hidswitch_core_tests PRIVATE
     hidswitch::doctest
+    hidswitch::util
     hidswitch::project_options
     hidswitch::project_warnings)
 
 hidswitch_add_test_suite(NAME build.environment SOURCE BuildEnvironmentTest.cpp)
+hidswitch_add_test_suite(NAME util.types SOURCE util/UtilTypesTest.cpp)

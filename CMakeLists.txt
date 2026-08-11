@@ -74,6 +74,8 @@ if(HIDSWITCH_BUILD_FIRMWARE)
     hidswitch_initialise_pico_sdk()
 endif()
 
+add_subdirectory(src)
+
 if(HIDSWITCH_BUILD_TESTS)
     include(HostTests)
     hidswitch_define_test_framework()
