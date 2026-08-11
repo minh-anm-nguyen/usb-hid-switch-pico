@@ -10,6 +10,7 @@ add_library(hidswitch_core STATIC
     config/ConfigurationFieldRegistry.cpp
     config/ConfigurationRepository.cpp
     config/DeviceConfiguration.cpp
+    firmware/FirmwareUpdateCoordinator.cpp
     hid/HidInterfaceProfile.cpp
     hid/InterfaceProfileBuilder.cpp
     hid/KeyboardReportDecoder.cpp

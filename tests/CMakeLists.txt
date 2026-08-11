@@ -35,3 +35,4 @@ hidswitch_add_test_suite(NAME config.field-registry SOURCE core/config/Configura
 hidswitch_add_test_suite(NAME scheduler.cooperative SOURCE core/scheduler/SchedulerTest.cpp)
 hidswitch_add_test_suite(NAME scheduler.watchdog SOURCE core/scheduler/WatchdogSupervisorTest.cpp)
 hidswitch_add_test_suite(NAME screensaver.controller SOURCE core/screensaver/ScreensaverControllerTest.cpp)
+hidswitch_add_test_suite(NAME firmware.updater SOURCE core/firmware/FirmwareUpdateCoordinatorTest.cpp)
