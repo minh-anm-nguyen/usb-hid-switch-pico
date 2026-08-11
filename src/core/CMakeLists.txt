@@ -14,6 +14,7 @@ add_library(hidswitch_core STATIC
     hid/HidInterfaceProfile.cpp
     hid/InterfaceProfileBuilder.cpp
     hid/KeyboardReportDecoder.cpp
+    hid/PointerReportDecoder.cpp
     hid/ReportDescriptorParser.cpp
     hid/ReportValueExtractor.cpp
     input/HotkeyRegistry.cpp
