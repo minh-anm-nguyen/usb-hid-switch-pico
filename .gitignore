@@ -1,0 +1,34 @@
+# Build trees
+build/
+out/
+cmake-build-*/
+
+# CMake scratch
+CMakeCache.txt
+CMakeFiles/
+CMakeUserPresets.json
+cmake_install.cmake
+compile_commands.json
+CTestTestfile.cmake
+Testing/
+
+# Toolchain artefacts
+*.o
+*.obj
+*.a
+*.elf
+*.bin
+*.hex
+*.uf2
+*.map
+*.su
+*.d
+*.crc
+
+# Editor and operating system leftovers
+.vscode/
+.idea/
+*.swp
+*~
+Thumbs.db
+.DS_Store

@@ -1,0 +1,71 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 20,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "rp2040",
+      "displayName": "Firmware — RP2040 (Raspberry Pi Pico)",
+      "description": "Cross-compiled firmware image, built against the vendored Pico SDK 1.5.x.",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/rp2040",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "HIDSWITCH_BUILD_FIRMWARE": "ON",
+        "HIDSWITCH_BUILD_TESTS": "OFF",
+        "HIDSWITCH_TARGET_CHIP": "rp2040"
+      }
+    },
+    {
+      "name": "rp2350",
+      "displayName": "Firmware — RP2350 (Raspberry Pi Pico 2)",
+      "description": "Cross-compiled firmware image. Needs a vendored Pico SDK 2.x in external/pico-sdk-2.",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/rp2350",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "HIDSWITCH_BUILD_FIRMWARE": "ON",
+        "HIDSWITCH_BUILD_TESTS": "OFF",
+        "HIDSWITCH_TARGET_CHIP": "rp2350"
+      }
+    },
+    {
+      "name": "host-tests",
+      "displayName": "Host unit tests",
+      "description": "Native build of the hardware-independent core plus its test suite.",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/host-tests",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "HIDSWITCH_BUILD_FIRMWARE": "OFF",
+        "HIDSWITCH_BUILD_TESTS": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "rp2040",
+      "configurePreset": "rp2040"
+    },
+    {
+      "name": "rp2350",
+      "configurePreset": "rp2350"
+    },
+    {
+      "name": "host-tests",
+      "configurePreset": "host-tests"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "host-tests",
+      "configurePreset": "host-tests",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}
