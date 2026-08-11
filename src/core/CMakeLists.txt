@@ -8,7 +8,9 @@
 
 add_library(hidswitch_core STATIC
     protocol/Checksum.cpp
+    protocol/LinkMessageDispatcher.cpp
     protocol/LinkMessageType.cpp
+    protocol/MessageAdmissionPolicy.cpp
     protocol/LinkPacket.cpp
     protocol/PacketCodec.cpp
     protocol/PacketFramer.cpp
