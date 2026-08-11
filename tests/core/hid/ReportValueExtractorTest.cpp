@@ -276,6 +276,21 @@ TEST_CASE("usages beyond one byte are skipped rather than truncated") {
     CHECK(keys[3] == 0xFF);
 }
 
+TEST_CASE("usage zero is skipped rather than filling a slot") {
+    // On the keyboard page, usage zero is the code for "no key". A bit set
+    // there reports nothing, and writing it out would consume a slot that a
+    // real key then could not use.
+    const Report report{0b0000'0111};
+    std::array<std::uint8_t, 6> keys{};
+
+    const std::size_t found =
+        collectSetUsages(report.span(), locatedAt(0, 8), 0x00, Span<std::uint8_t>(keys));
+
+    REQUIRE(found == 2);
+    CHECK(keys[0] == 1);
+    CHECK(keys[1] == 2);
+}
+
 TEST_CASE("collecting into no destination yields nothing") {
     const Report report{0xFF};
 

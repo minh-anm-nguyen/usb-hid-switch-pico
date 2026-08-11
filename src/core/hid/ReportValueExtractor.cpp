@@ -109,6 +109,13 @@ std::size_t collectSetUsages(util::Span<const std::byte> reportBody,
 
         const std::uint32_t usage = firstUsage + bit;
 
+        // Usage zero on the keyboard page is the code for "no key", so a set
+        // bit at that position reports nothing. Writing it out would consume a
+        // slot in the destination that a real key then could not use.
+        if (usage == 0) {
+            continue;
+        }
+
         // Keycodes travel as single bytes in the outgoing report, so a bitmap
         // claiming usages beyond that range has nothing representable to
         // contribute.

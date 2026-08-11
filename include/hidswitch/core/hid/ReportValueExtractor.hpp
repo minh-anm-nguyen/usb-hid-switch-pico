@@ -56,6 +56,10 @@ namespace hidswitch::core::hid {
 /// report can carry is truncated rather than overflowing — which is also what a
 /// keyboard's own firmware does.
 ///
+/// Usage zero is skipped: on the keyboard page it is the code meaning "no key",
+/// so a bit set there reports nothing and must not consume a destination slot
+/// that a real key needs.
+///
 /// Returns how many usages were written.
 [[nodiscard]] std::size_t collectSetUsages(util::Span<const std::byte> reportBody,
                                            const ReportValueLocation& location,
