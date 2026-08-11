@@ -1,0 +1,13 @@
+# All core test suites compile into one executable. Building a separate binary
+# per module would relink the framework and the core library dozens of times for
+# no benefit; CTest still sees the suites individually because each one is
+# registered with its own filter by hidswitch_add_test_suite().
+
+add_executable(hidswitch_core_tests DoctestMain.cpp)
+
+target_link_libraries(hidswitch_core_tests PRIVATE
+    hidswitch::doctest
+    hidswitch::project_options
+    hidswitch::project_warnings)
+
+hidswitch_add_test_suite(NAME build.environment SOURCE BuildEnvironmentTest.cpp)

@@ -74,6 +74,14 @@ if(HIDSWITCH_BUILD_FIRMWARE)
     hidswitch_initialise_pico_sdk()
 endif()
 
+if(HIDSWITCH_BUILD_TESTS)
+    include(HostTests)
+    hidswitch_define_test_framework()
+
+    enable_testing()
+    add_subdirectory(tests)
+endif()
+
 if(HIDSWITCH_BUILD_FIRMWARE)
     set(_configurationSummary "firmware for ${HIDSWITCH_TARGET_CHIP}")
 else()
