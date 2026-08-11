@@ -32,3 +32,5 @@ hidswitch_add_test_suite(NAME switching.arbiter SOURCE core/switching/ScreenSwit
 hidswitch_add_test_suite(NAME switching.desktop-strategy SOURCE core/switching/DesktopSwitchStrategyTest.cpp)
 hidswitch_add_test_suite(NAME config.repository SOURCE core/config/ConfigurationRepositoryTest.cpp)
 hidswitch_add_test_suite(NAME config.field-registry SOURCE core/config/ConfigurationFieldRegistryTest.cpp)
+hidswitch_add_test_suite(NAME scheduler.cooperative SOURCE core/scheduler/SchedulerTest.cpp)
+hidswitch_add_test_suite(NAME scheduler.watchdog SOURCE core/scheduler/WatchdogSupervisorTest.cpp)
