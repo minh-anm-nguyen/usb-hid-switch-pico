@@ -7,7 +7,10 @@
 # Hardware is reached only through the interfaces in hidswitch/hal.
 
 add_library(hidswitch_core STATIC
-    protocol/Checksum.cpp)
+    protocol/Checksum.cpp
+    protocol/LinkMessageType.cpp
+    protocol/LinkPacket.cpp
+    protocol/PacketCodec.cpp)
 
 add_library(hidswitch::core ALIAS hidswitch_core)
 
