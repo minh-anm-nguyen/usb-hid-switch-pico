@@ -15,6 +15,7 @@ add_library(hidswitch_core STATIC
     input/HotkeyRegistry.cpp
     input/KeyboardReport.cpp
     input/KeyboardStateAggregator.cpp
+    input/MouseMovementScaler.cpp
     protocol/Checksum.cpp
     protocol/LinkMessageDispatcher.cpp
     protocol/LinkMessageType.cpp

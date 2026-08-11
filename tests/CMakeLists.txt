@@ -23,3 +23,4 @@ hidswitch_add_test_suite(NAME hid.value-extractor SOURCE core/hid/ReportValueExt
 hidswitch_add_test_suite(NAME hid.keyboard-decoder SOURCE core/hid/KeyboardReportDecoderTest.cpp)
 hidswitch_add_test_suite(NAME input.keyboard-aggregator SOURCE core/input/KeyboardStateAggregatorTest.cpp)
 hidswitch_add_test_suite(NAME input.hotkeys SOURCE core/input/HotkeyRegistryTest.cpp)
+hidswitch_add_test_suite(NAME input.pointer SOURCE core/input/PointerMovementTest.cpp)
