@@ -7,7 +7,8 @@
 
 add_library(hidswitch_platform STATIC
     rp2/PicoDevices.cpp
-    rp2/PicoFlashStorage.cpp)
+    rp2/PicoFlashStorage.cpp
+    rp2/PicoSerialLink.cpp)
 
 add_library(hidswitch::platform ALIAS hidswitch_platform)
 
