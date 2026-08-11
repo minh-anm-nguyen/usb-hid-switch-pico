@@ -1,0 +1,18 @@
+# The hardware-independent core.
+#
+# This library must stay compilable by a plain hosted C++17 compiler. Nothing in
+# it may include a Pico SDK or TinyUSB header — that is what makes the whole of
+# it reachable from the unit tests, and what keeps the decisions about switching,
+# parsing and configuration separable from the parts that drive the silicon.
+# Hardware is reached only through the interfaces in hidswitch/hal.
+
+add_library(hidswitch_core STATIC
+    protocol/Checksum.cpp)
+
+add_library(hidswitch::core ALIAS hidswitch_core)
+
+target_include_directories(hidswitch_core PUBLIC "${PROJECT_SOURCE_DIR}/include")
+
+target_link_libraries(hidswitch_core
+    PUBLIC hidswitch::util
+    PRIVATE hidswitch::project_warnings)

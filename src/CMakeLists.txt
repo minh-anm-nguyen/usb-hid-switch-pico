@@ -3,3 +3,4 @@
 # platform knows the core, and the application knows everything.
 
 add_subdirectory(util)
+add_subdirectory(core)
