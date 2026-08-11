@@ -7,6 +7,8 @@
 # Hardware is reached only through the interfaces in hidswitch/hal.
 
 add_library(hidswitch_core STATIC
+    hid/HidInterfaceProfile.cpp
+    hid/InterfaceProfileBuilder.cpp
     hid/ReportDescriptorParser.cpp
     protocol/Checksum.cpp
     protocol/LinkMessageDispatcher.cpp
