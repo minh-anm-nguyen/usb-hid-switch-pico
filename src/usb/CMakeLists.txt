@@ -33,6 +33,7 @@ target_compile_definitions(hidswitch_pio_usb PUBLIC
     PIO_USB_DP_PIN_DEFAULT=14)
 
 add_library(hidswitch_usb STATIC
+    ComputerInterface.cpp
     UsbDescriptors.cpp
     "${PICO_TINYUSB_PATH}/src/portable/raspberrypi/pio_usb/dcd_pio_usb.c"
     "${PICO_TINYUSB_PATH}/src/portable/raspberrypi/pio_usb/hcd_pio_usb.c")

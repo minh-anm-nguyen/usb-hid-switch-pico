@@ -59,23 +59,28 @@ function(hidswitch_define_compile_targets)
             -Wmisleading-indentation
             -Wduplicated-cond
             -Wduplicated-branches
-            -Wlogical-op
-            -Wuseless-cast)
+            -Wlogical-op)
     endif()
 
-    # Warnings about departures from standard C++, which the project's own code
-    # is clean under but the vendored SDK headers are not: they use statement
-    # expressions in their parameter-check macros and named variadic macros.
-    # Kept separate rather than suppressed at the point of use, because a
-    # suppression on the target loses to the interface library's own flag —
+    # Warnings the project's own code is clean under but the vendored headers
+    # are not: the SDK uses statement expressions in its parameter-check macros
+    # and named variadic macros, and the USB stack casts values to the type they
+    # already have throughout its own inline helpers.
+    #
+    # Kept as a separate set rather than suppressed at the point of use, because
+    # a suppression on a target loses to the interface library's own flag —
     # CMake emits the target's options first, and the last flag wins.
-    set(_strictIsoWarnings
+    set(_vendorIncompatibleWarnings
         -Wpedantic
         -Wvariadic-macros)
 
-    # Two sets, differing only in whether the strict-ISO warnings are included.
-    # Everything in the project links the full set; only the layer that includes
-    # SDK headers links the reduced one.
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+        list(APPEND _vendorIncompatibleWarnings -Wuseless-cast)
+    endif()
+
+    # Two sets, differing only in whether the vendor-incompatible warnings are
+    # included. Everything in the project links the full set; only the layers
+    # that include vendored headers link the reduced one.
     add_library(hidswitch_project_warnings INTERFACE)
     add_library(hidswitch::project_warnings ALIAS hidswitch_project_warnings)
 
@@ -91,7 +96,7 @@ function(hidswitch_define_compile_targets)
             $<$<COMPILE_LANGUAGE:CXX>:${_warning}>)
     endforeach()
 
-    foreach(_warning IN LISTS _strictIsoWarnings)
+    foreach(_warning IN LISTS _vendorIncompatibleWarnings)
         target_compile_options(hidswitch_project_warnings INTERFACE
             $<$<COMPILE_LANGUAGE:CXX>:${_warning}>)
     endforeach()
