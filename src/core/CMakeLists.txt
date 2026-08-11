@@ -28,6 +28,8 @@ add_library(hidswitch_core STATIC
     protocol/PacketCodec.cpp
     protocol/PacketFramer.cpp
     protocol/RingBufferReader.cpp
+    screensaver/ScreensaverController.cpp
+    screensaver/ScreensaverPattern.cpp
     switching/DesktopSwitchStrategy.cpp
     switching/ScreenLayout.cpp
     switching/ScreenSwitchArbiter.cpp)
