@@ -10,6 +10,7 @@ add_library(hidswitch_core STATIC
     hid/HidInterfaceProfile.cpp
     hid/InterfaceProfileBuilder.cpp
     hid/ReportDescriptorParser.cpp
+    hid/ReportValueExtractor.cpp
     protocol/Checksum.cpp
     protocol/LinkMessageDispatcher.cpp
     protocol/LinkMessageType.cpp
