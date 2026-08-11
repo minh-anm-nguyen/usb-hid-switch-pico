@@ -13,6 +13,7 @@ add_library(hidswitch_core STATIC
     hid/ReportDescriptorParser.cpp
     hid/ReportValueExtractor.cpp
     input/KeyboardReport.cpp
+    input/KeyboardStateAggregator.cpp
     protocol/Checksum.cpp
     protocol/LinkMessageDispatcher.cpp
     protocol/LinkMessageType.cpp
