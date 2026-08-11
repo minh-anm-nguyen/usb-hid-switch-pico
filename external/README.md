@@ -5,8 +5,9 @@ targets fixed silicon, so the toolchain and the SDK are part of the build defini
 given commit must produce the same image on any machine, with no network access and no drift caused
 by an upstream tag moving underneath the project.
 
-Nothing in this directory is edited. Local behaviour is adjusted through the SDK's own configuration
-variables from `cmake/PicoPlatform.cmake`, never by patching the trees below.
+Local behaviour is adjusted through the SDK's own configuration variables from
+`cmake/PicoPlatform.cmake`, never by patching the trees below. There is exactly one exception, listed
+under "Deviations" at the end.
 
 | Directory | Contents | Version |
 | --- | --- | --- |
@@ -42,3 +43,18 @@ transmit side. TinyUSB then treats it as an ordinary host controller.
 
 `cmake/PicoPlatform.cmake` checks the version of whichever tree it picks for the requested chip, and
 stops with an explanation rather than failing later, deep inside the SDK, with an unrelated message.
+
+## Deviations from upstream
+
+One patch, of two lines:
+
+- `pico-sdk-2/tools/pioasm/pio_types.h` and `pico-sdk-2/tools/pioasm/output_format.h` gain
+  `#include <cstdint>`.
+
+The PIO assembler is a host tool the SDK builds during the RP2350 configuration step. Its sources use
+`uint8_t` and `uint16_t` without including the header that declares them, which worked while the
+standard library happened to pull that header in transitively. GCC 13 stopped doing so, and the tool
+no longer compiles — which stops the whole RP2350 build before any of this project's code is reached.
+
+The alternative was to pin an older host compiler, which is a far larger imposition than adding an
+include the sources should always have had.

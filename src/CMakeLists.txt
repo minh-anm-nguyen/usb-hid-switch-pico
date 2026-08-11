@@ -10,4 +10,5 @@ add_subdirectory(core)
 # one.
 if(HIDSWITCH_BUILD_FIRMWARE)
     add_subdirectory(platform)
+    add_subdirectory(usb)
 endif()

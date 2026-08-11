@@ -32,6 +32,9 @@ set_property(CACHE HIDSWITCH_TARGET_CHIP PROPERTY STRINGS rp2040 rp2350)
 
 set(HIDSWITCH_PICO_SDK_PATH "" CACHE PATH "Override the vendored Pico SDK location")
 
+set(HIDSWITCH_PIO_USB_DIR "${CMAKE_CURRENT_LIST_DIR}/external/Pico-PIO-USB"
+    CACHE PATH "Location of the PIO USB host implementation")
+
 if(HIDSWITCH_BUILD_FIRMWARE AND HIDSWITCH_BUILD_TESTS)
     message(FATAL_ERROR
         "HIDSWITCH_BUILD_FIRMWARE and HIDSWITCH_BUILD_TESTS are mutually exclusive: the firmware "

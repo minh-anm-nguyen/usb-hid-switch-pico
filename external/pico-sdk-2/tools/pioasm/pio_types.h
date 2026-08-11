@@ -15,6 +15,7 @@
 #include <memory>
 
 #include "location.h"
+#include <cstdint>
 #include "pio_enums.h"
 
 struct src_item {
