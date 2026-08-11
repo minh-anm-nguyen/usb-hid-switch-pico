@@ -75,6 +75,12 @@ hidswitch_define_compile_targets()
 
 if(HIDSWITCH_BUILD_FIRMWARE)
     hidswitch_initialise_pico_sdk()
+
+    # Asked for here as well as by the SDK, because the SDK's answer is scoped
+    # to where it asked and does not reach this project's own build steps.
+    # Python builds the configuration disk image and stamps the finished image
+    # with its version and checksum.
+    find_package(Python3 COMPONENTS Interpreter REQUIRED)
 endif()
 
 add_subdirectory(src)

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>USB HID Switch — Settings</title>
+<style>
+:root { color-scheme: light dark; --line: #8884; }
+body { font: 15px/1.5 system-ui, sans-serif; margin: 0 auto; padding: 2rem 1.25rem; max-width: 46rem; }
+h1 { font-size: 1.3rem; margin: 0 0 .25rem; }
+p.lede { margin: 0 0 1.5rem; opacity: .75; }
+fieldset { border: 1px solid var(--line); border-radius: .5rem; margin: 0 0 1rem; padding: .75rem 1rem 1rem; }
+legend { padding: 0 .4rem; font-weight: 600; }
+label { display: grid; grid-template-columns: 1fr 9rem; gap: .5rem; align-items: center; margin: .35rem 0; }
+input, select { padding: .3rem .4rem; font: inherit; }
+button { font: inherit; padding: .45rem 1rem; border-radius: .4rem; border: 1px solid var(--line); cursor: pointer; }
+.row { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1rem; }
+#status { margin-top: 1rem; padding: .6rem .8rem; border-radius: .4rem; border: 1px solid var(--line); }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<h1>USB HID Switch</h1>
+<p class="lede">Settings for the switch this page came from. Nothing here leaves your computer.</p>
+
+<div class="row">
+  <button id="connect">Connect to the device</button>
+</div>
+
+<div id="settings" hidden>
+  <fieldset>
+    <legend>Pointer</legend>
+    <label>Speed across, computer A <input type="number" data-field="12" min="1" max="128"></label>
+    <label>Speed down, computer A <input type="number" data-field="13" min="1" max="128"></label>
+    <label>Speed across, computer B <input type="number" data-field="42" min="1" max="128"></label>
+    <label>Speed down, computer B <input type="number" data-field="43" min="1" max="128"></label>
+    <label>Acceleration <select data-field="75"><option value="0">Off</option><option value="1">On</option></select></label>
+    <label>Push needed to change computer <input type="number" data-field="77" min="0" max="32767"></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Screens</legend>
+    <label>Screens on computer A <input type="number" data-field="11" min="1" max="8"></label>
+    <label>Screens on computer B <input type="number" data-field="41" min="1" max="8"></label>
+    <label>Computer A runs <select data-field="16" data-os></select></label>
+    <label>Computer B runs <select data-field="46" data-os></select></label>
+    <label>Computer A is on the <select data-field="17" data-side></select></label>
+    <label>Computer B is on the <select data-field="47" data-side></select></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Devices</legend>
+    <label>Force keyboard into boot protocol <select data-field="72" data-onoff></select></label>
+    <label>Force mouse into boot protocol <select data-field="71" data-onoff></select></label>
+    <label>Keyboard on A, mouse on B only <select data-field="76" data-onoff></select></label>
+    <label>Caps lock shows selected computer <select data-field="73" data-onoff></select></label>
+  </fieldset>
+
+  <div class="row">
+    <button id="save">Save to the device</button>
+    <button id="reload">Reload from the device</button>
+    <button id="wipe">Reset everything</button>
+  </div>
+</div>
+
+<div id="status">Not connected.</div>
+
+<script>
+'use strict';
+
+// The device speaks the same twelve-byte frames on this interface as it does on
+// the cable between the two boards, so nothing here has to know a second
+// format. Two preamble bytes, a message type, eight bytes of payload, and a
+// parity byte over the payload.
+const FRAME = 12, PREAMBLE = [0xAA, 0x55];
+const GET = 20, SET = 21, GET_ALL = 22, SAVE = 18, WIPE = 10;
+const VENDOR_ID = 0x2E8A, REPORT_ID = 6;
+
+const status = document.getElementById('status');
+const settings = document.getElementById('settings');
+let device = null;
+
+const say = text => { status.textContent = text; };
+
+function frame(type, payload) {
+  const bytes = new Uint8Array(FRAME);
+  bytes[0] = PREAMBLE[0];
+  bytes[1] = PREAMBLE[1];
+  bytes[2] = type;
+  bytes.set(payload.slice(0, 8), 3);
+  let parity = 0;
+  for (let i = 3; i < 11; i++) parity ^= bytes[i];
+  bytes[11] = parity;
+  return bytes;
+}
+
+// The device answers on its input report, so a reply is matched to a request by
+// the field index it echoes back rather than by ordering.
+const pending = new Map();
+
+function onReport(event) {
+  const view = new Uint8Array(event.data.buffer);
+  if (view.length < FRAME - 1) return;
+  // The report arrives without its report id, so the payload starts one byte
+  // earlier than in a frame on the cable.
+  const index = view[2];
+  const waiting = pending.get(index);
+  if (!waiting) return;
+  pending.delete(index);
+  waiting(view.slice(3, 10));
+}
+
+function readField(index) {
+  return new Promise(resolve => {
+    pending.set(index, resolve);
+    device.sendReport(REPORT_ID, frame(GET, [index])).catch(() => {});
+    setTimeout(() => { if (pending.delete(index)) resolve(null); }, 400);
+  });
+}
+
+function toNumber(bytes, length) {
+  let value = 0;
+  for (let i = length - 1; i >= 0; i--) value = value * 256 + bytes[i];
+  return value;
+}
+
+function fromNumber(value, length) {
+  const bytes = [];
+  for (let i = 0; i < length; i++) bytes.push((value >> (8 * i)) & 0xFF);
+  return bytes;
+}
+
+const OPERATING_SYSTEMS = [[1, 'Linux'], [2, 'macOS'], [3, 'Windows'], [4, 'Android'], [255, 'Something else']];
+const SIDES = [[1, 'left'], [2, 'right']];
+const ON_OFF = [[0, 'No'], [1, 'Yes']];
+
+function fillChoices() {
+  const fill = (selector, choices) => document.querySelectorAll(selector).forEach(element => {
+    choices.forEach(([value, label]) => element.add(new Option(label, String(value))));
+  });
+  fill('[data-os]', OPERATING_SYSTEMS);
+  fill('[data-side]', SIDES);
+  fill('[data-onoff]', ON_OFF);
+}
+
+// Field widths, so a value is written back at the size the device expects.
+const WIDTHS = { 11: 4, 12: 4, 13: 4, 16: 1, 17: 1, 41: 4, 42: 4, 43: 4, 46: 1, 47: 1, 71: 1, 72: 1, 73: 1, 75: 1, 76: 1, 77: 2 };
+
+async function loadAll() {
+  say('Reading settings…');
+  for (const element of document.querySelectorAll('[data-field]')) {
+    const index = Number(element.dataset.field);
+    const bytes = await readField(index);
+    if (bytes) element.value = String(toNumber(bytes, WIDTHS[index] || 1));
+  }
+  say('Settings loaded. Changes are not kept until you save them.');
+}
+
+async function saveAll() {
+  say('Writing settings…');
+  for (const element of document.querySelectorAll('[data-field]')) {
+    const index = Number(element.dataset.field);
+    const value = Number(element.value);
+    if (!Number.isFinite(value)) continue;
+    await device.sendReport(REPORT_ID, frame(SET, [index, ...fromNumber(value, WIDTHS[index] || 1)]));
+  }
+  await device.sendReport(REPORT_ID, frame(SAVE, [1]));
+  say('Saved. The settings survive a restart.');
+}
+
+document.getElementById('connect').addEventListener('click', async () => {
+  if (!('hid' in navigator)) { say('This browser cannot talk to USB devices directly.'); return; }
+  try {
+    const [chosen] = await navigator.hid.requestDevice({ filters: [{ vendorId: VENDOR_ID }] });
+    if (!chosen) { say('No device chosen.'); return; }
+    device = chosen;
+    if (!device.opened) await device.open();
+    device.addEventListener('inputreport', onReport);
+    settings.hidden = false;
+    await loadAll();
+  } catch (failure) {
+    say('Could not connect: ' + failure.message);
+  }
+});
+
+document.getElementById('save').addEventListener('click', () => saveAll().catch(f => say(f.message)));
+document.getElementById('reload').addEventListener('click', () => loadAll().catch(f => say(f.message)));
+document.getElementById('wipe').addEventListener('click', async () => {
+  if (!confirm('Reset every setting to its default?')) return;
+  await device.sendReport(REPORT_ID, frame(WIPE, [1]));
+  say('Reset. Reading the defaults back…');
+  await loadAll();
+});
+
+fillChoices();
+</script>
+
+</body>
+</html>

@@ -32,8 +32,29 @@ target_compile_definitions(hidswitch_pio_usb PUBLIC
     PIO_USB_USE_TINYUSB=1
     PIO_USB_DP_PIN_DEFAULT=14)
 
+# The configuration page, turned into a small FAT volume the device can present.
+# Built here rather than committed, so the page is edited as a page and the two
+# can never disagree.
+set(HIDSWITCH_DISK_IMAGE "${CMAKE_CURRENT_BINARY_DIR}/config-disk.img")
+
+add_custom_command(
+    OUTPUT "${HIDSWITCH_DISK_IMAGE}"
+    COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/make_config_disk.py"
+            "${PROJECT_SOURCE_DIR}/webconfig/config.html" "${HIDSWITCH_DISK_IMAGE}"
+    DEPENDS "${PROJECT_SOURCE_DIR}/tools/make_config_disk.py"
+            "${PROJECT_SOURCE_DIR}/webconfig/config.html"
+    COMMENT "Building the configuration disk image"
+    VERBATIM)
+
+set_property(SOURCE ConfigurationDisk.S APPEND PROPERTY OBJECT_DEPENDS "${HIDSWITCH_DISK_IMAGE}")
+set_property(SOURCE ConfigurationDisk.S APPEND PROPERTY COMPILE_OPTIONS "-x" "assembler-with-cpp")
+set_property(SOURCE ConfigurationDisk.S APPEND PROPERTY COMPILE_DEFINITIONS
+    "HIDSWITCH_DISK_IMAGE_PATH=\"${HIDSWITCH_DISK_IMAGE}\"")
+
 add_library(hidswitch_usb STATIC
     ComputerInterface.cpp
+    ConfigurationDisk.cpp
+    ConfigurationDisk.S
     InputDeviceHost.cpp
     UsbDescriptors.cpp
     "${PICO_TINYUSB_PATH}/src/portable/raspberrypi/pio_usb/dcd_pio_usb.c"
