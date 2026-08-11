@@ -73,7 +73,10 @@ typedef struct {
   volatile bool transfer_started;
   volatile bool transfer_aborted;
 
-  uint8_t buffer[64 + 4];
+  uint8_t buffer[(64 + 4) * 2 * 7 / 6 + 2];
+  uint8_t encoded_data_len;
+  uint8_t failed_count;
+
   uint8_t *app_buf;
   uint16_t total_len;
   uint16_t actual_len;
@@ -94,6 +97,7 @@ typedef struct struct_root_port_t {
   volatile uint8_t pin_dm;
   volatile usb_device_event_t event;
   usb_device_t *root_device;
+  PIO_USB_PINOUT pinout;
 
   volatile bool is_fullspeed;
   volatile bool connected;
@@ -105,6 +109,7 @@ typedef struct struct_root_port_t {
   volatile uint32_t ep_complete;
   volatile uint32_t ep_error;
   volatile uint32_t ep_stalled;
+  volatile uint32_t ep_continue;
 
   // device only
   uint8_t dev_addr;
@@ -314,8 +319,6 @@ enum {
   { USB_REQ_TYP_CLASS | USB_REQ_REC_IFACE, 0x0A, 0, 0, 0, 0, 0, 0 }
 #define GET_HID_REPORT_DESCRIPTOR_DEFAULT                                      \
   { USB_REQ_DIR_IN | USB_REQ_REC_IFACE, 0x06, 0, 0x22, 0, 0, 0xff, 0 }
-#define SET_REPORT_REQ_DEFAULT                                                 \
-  { USB_REQ_TYP_CLASS | USB_REQ_REC_IFACE, 0x09, 0, 0x02, 0, 0, 0, 0 }
 #define GET_HUB_DESCRPTOR_REQUEST                                              \
   {                                                                            \
     USB_REQ_DIR_IN | USB_REQ_TYP_CLASS | USB_REQ_REC_DEVICE, 0x06, 0, 0x29, 0, \

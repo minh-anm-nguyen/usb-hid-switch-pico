@@ -29,9 +29,9 @@ typedef struct {
 #define PIO_SM_USB_TX_DEFAULT 0
 #define PIO_USB_DMA_TX_DEFAULT 0
 
-#define PIO_USB_RX_DEFAULT 1
-#define PIO_SM_USB_RX_DEFAULT 0
-#define PIO_SM_USB_EOP_DEFAULT 1
+#define PIO_USB_RX_DEFAULT 0
+#define PIO_SM_USB_RX_DEFAULT 1
+#define PIO_SM_USB_EOP_DEFAULT 2
 
 #define PIO_USB_DEBUG_PIN_NONE (-1)
 
@@ -45,7 +45,7 @@ typedef struct {
 
 #define PIO_USB_EP_POOL_CNT 32
 #define PIO_USB_DEV_EP_CNT 16
-#define PIO_USB_DEVICE_CNT 1
+#define PIO_USB_DEVICE_CNT 4
 #define PIO_USB_HUB_PORT_CNT 8
 #define PIO_USB_ROOT_PORT_CNT 2
 

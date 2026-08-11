@@ -10,9 +10,28 @@ variables from `cmake/PicoPlatform.cmake`, never by patching the trees below.
 
 | Directory | Contents | Version |
 | --- | --- | --- |
-| `pico-sdk/` | Raspberry Pi Pico SDK, trimmed to the RP2040 parts this firmware links | 1.5.1 |
-| `pico-sdk/lib/tinyusb/` | TinyUSB device and host stacks, bundled inside the SDK | 0.16.0 |
-| `Pico-PIO-USB/` | Bit-banged USB host implemented on the RP2040 PIO blocks | — |
+| `pico-sdk/` | Pico SDK for the RP2040 target, trimmed to the parts this firmware links | 1.5.1 |
+| `pico-sdk/lib/tinyusb/` | TinyUSB device and host stacks, bundled inside that SDK | 0.16.0 |
+| `pico-sdk-2/` | Pico SDK for the RP2350 target | 2.1.1 |
+| `pico-sdk-2/lib/tinyusb/` | TinyUSB, trimmed to its sources and the Raspberry Pi board support | 0.18.0 |
+| `Pico-PIO-USB/` | Bit-banged USB host implemented on the PIO blocks | supports both chips |
+
+## Two SDKs
+
+The two chips need different SDK generations and the trees cannot be shared:
+RP2350 silicon did not exist when the 1.x series was released, and that
+generation has no `src/rp2350` directory to select. Keeping both means either
+target builds from a clean checkout with no version juggling.
+
+The SDK 2.x tree is trimmed the same way: its own test suite, continuous
+integration configuration and Bazel build are removed, and TinyUSB is reduced to
+its sources plus the one board-support family this firmware uses. Everything
+else is byte-for-byte upstream.
+
+**The RP2350 build fetches `picotool` from the network the first time it is
+configured.** The SDK 2.x series builds that tool rather than shipping it, and
+there is no supported way to opt out. The RP2040 build has no such step and
+remains fully offline.
 
 ## Why a PIO USB host
 
@@ -21,9 +40,5 @@ device port facing the computer, and a host port for the keyboard or mouse. `Pic
 the second one in software, driving D+/D- through the programmable IO blocks with DMA feeding the
 transmit side. TinyUSB then treats it as an ordinary host controller.
 
-## RP2350
-
-Building for the RP2350 needs a second SDK tree in `pico-sdk-2/`, holding release 2.0.0 or newer.
-SDK 1.x predates that silicon and contains no support for it — there is no `src/rp2350` directory to
-select. `cmake/PicoPlatform.cmake` checks the version of whichever tree it picks and stops with an
-explanation rather than failing later, deep inside the SDK, with an unrelated message.
+`cmake/PicoPlatform.cmake` checks the version of whichever tree it picks for the requested chip, and
+stops with an explanation rather than failing later, deep inside the SDK, with an unrelated message.
