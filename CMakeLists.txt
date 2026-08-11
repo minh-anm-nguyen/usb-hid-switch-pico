@@ -81,6 +81,8 @@ if(HIDSWITCH_BUILD_FIRMWARE)
     # Python builds the configuration disk image and stamps the finished image
     # with its version and checksum.
     find_package(Python3 COMPONENTS Interpreter REQUIRED)
+
+    include(FirmwareImage)
 endif()
 
 add_subdirectory(src)
