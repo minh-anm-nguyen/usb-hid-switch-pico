@@ -51,6 +51,16 @@ public:
         return true;
     }
 
+    /// Removes the last element. Returns false, changing nothing, when empty.
+    constexpr bool popBack() noexcept {
+        if (empty()) {
+            return false;
+        }
+
+        --size_;
+        return true;
+    }
+
     /// Drops every element. The storage itself is left as it is, since the
     /// element type is trivial and the size is what defines validity.
     constexpr void clear() noexcept { size_ = 0; }

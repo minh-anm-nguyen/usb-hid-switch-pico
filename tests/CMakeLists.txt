@@ -17,3 +17,4 @@ hidswitch_add_test_suite(NAME protocol.checksum SOURCE core/protocol/ChecksumTes
 hidswitch_add_test_suite(NAME protocol.codec SOURCE core/protocol/PacketCodecTest.cpp)
 hidswitch_add_test_suite(NAME protocol.framer SOURCE core/protocol/PacketFramerTest.cpp)
 hidswitch_add_test_suite(NAME protocol.dispatcher SOURCE core/protocol/LinkMessageDispatcherTest.cpp)
+hidswitch_add_test_suite(NAME hid.descriptor-parser SOURCE core/hid/ReportDescriptorParserTest.cpp)
