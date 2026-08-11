@@ -38,10 +38,9 @@ function(hidswitch_define_compile_targets)
             LINKER:--print-memory-usage)
     endif()
 
-    add_library(hidswitch_project_warnings INTERFACE)
-    add_library(hidswitch::project_warnings ALIAS hidswitch_project_warnings)
-
-    set(_warnings
+    # Warnings that apply everywhere, including to code that includes SDK
+    # headers.
+    set(_portableWarnings
         -Wall
         -Wextra
         -Wshadow
@@ -49,7 +48,6 @@ function(hidswitch_define_compile_targets)
         -Wcast-align
         -Wunused
         -Woverloaded-virtual
-        -Wpedantic
         -Wconversion
         -Wsign-conversion
         -Wdouble-promotion
@@ -57,7 +55,7 @@ function(hidswitch_define_compile_targets)
         -Wimplicit-fallthrough)
 
     if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-        list(APPEND _warnings
+        list(APPEND _portableWarnings
             -Wmisleading-indentation
             -Wduplicated-cond
             -Wduplicated-branches
@@ -65,9 +63,35 @@ function(hidswitch_define_compile_targets)
             -Wuseless-cast)
     endif()
 
-    # -Wuseless-cast and the C++-only warnings must not reach the C sources that
-    # the Pico SDK contributes to the same build.
-    foreach(_warning IN LISTS _warnings)
+    # Warnings about departures from standard C++, which the project's own code
+    # is clean under but the vendored SDK headers are not: they use statement
+    # expressions in their parameter-check macros and named variadic macros.
+    # Kept separate rather than suppressed at the point of use, because a
+    # suppression on the target loses to the interface library's own flag —
+    # CMake emits the target's options first, and the last flag wins.
+    set(_strictIsoWarnings
+        -Wpedantic
+        -Wvariadic-macros)
+
+    # Two sets, differing only in whether the strict-ISO warnings are included.
+    # Everything in the project links the full set; only the layer that includes
+    # SDK headers links the reduced one.
+    add_library(hidswitch_project_warnings INTERFACE)
+    add_library(hidswitch::project_warnings ALIAS hidswitch_project_warnings)
+
+    add_library(hidswitch_vendor_facing_warnings INTERFACE)
+    add_library(hidswitch::vendor_facing_warnings ALIAS hidswitch_vendor_facing_warnings)
+
+    # Applied only to C++, so that the C sources the SDK contributes to the same
+    # build are compiled under its own expectations rather than this project's.
+    foreach(_warning IN LISTS _portableWarnings)
+        target_compile_options(hidswitch_project_warnings INTERFACE
+            $<$<COMPILE_LANGUAGE:CXX>:${_warning}>)
+        target_compile_options(hidswitch_vendor_facing_warnings INTERFACE
+            $<$<COMPILE_LANGUAGE:CXX>:${_warning}>)
+    endforeach()
+
+    foreach(_warning IN LISTS _strictIsoWarnings)
         target_compile_options(hidswitch_project_warnings INTERFACE
             $<$<COMPILE_LANGUAGE:CXX>:${_warning}>)
     endforeach()
