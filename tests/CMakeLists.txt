@@ -31,3 +31,4 @@ hidswitch_add_test_suite(NAME input.pointer SOURCE core/input/PointerMovementTes
 hidswitch_add_test_suite(NAME switching.arbiter SOURCE core/switching/ScreenSwitchArbiterTest.cpp)
 hidswitch_add_test_suite(NAME switching.desktop-strategy SOURCE core/switching/DesktopSwitchStrategyTest.cpp)
 hidswitch_add_test_suite(NAME config.repository SOURCE core/config/ConfigurationRepositoryTest.cpp)
+hidswitch_add_test_suite(NAME config.field-registry SOURCE core/config/ConfigurationFieldRegistryTest.cpp)
