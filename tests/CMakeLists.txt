@@ -25,3 +25,4 @@ hidswitch_add_test_suite(NAME input.keyboard-aggregator SOURCE core/input/Keyboa
 hidswitch_add_test_suite(NAME input.hotkeys SOURCE core/input/HotkeyRegistryTest.cpp)
 hidswitch_add_test_suite(NAME input.pointer SOURCE core/input/PointerMovementTest.cpp)
 hidswitch_add_test_suite(NAME switching.arbiter SOURCE core/switching/ScreenSwitchArbiterTest.cpp)
+hidswitch_add_test_suite(NAME switching.desktop-strategy SOURCE core/switching/DesktopSwitchStrategyTest.cpp)

@@ -142,7 +142,19 @@ public:
 
     friend constexpr bool operator==(const KeyboardReport& left,
                                      const KeyboardReport& right) noexcept {
-        return left.modifierBits_ == right.modifierBits_ && left.keycodes_ == right.keycodes_;
+        if (left.modifierBits_ != right.modifierBits_) {
+            return false;
+        }
+
+        // Compared element by element rather than with std::array's own
+        // operator, which is not constexpr until C++20.
+        for (std::size_t index = 0; index < kKeycodeCapacity; ++index) {
+            if (left.keycodes_[index] != right.keycodes_[index]) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     friend constexpr bool operator!=(const KeyboardReport& left,

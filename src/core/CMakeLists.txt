@@ -16,6 +16,7 @@ add_library(hidswitch_core STATIC
     input/KeyboardReport.cpp
     input/KeyboardStateAggregator.cpp
     input/MouseMovementScaler.cpp
+    input/MouseReport.cpp
     protocol/Checksum.cpp
     protocol/LinkMessageDispatcher.cpp
     protocol/LinkMessageType.cpp
@@ -24,6 +25,7 @@ add_library(hidswitch_core STATIC
     protocol/PacketCodec.cpp
     protocol/PacketFramer.cpp
     protocol/RingBufferReader.cpp
+    switching/DesktopSwitchStrategy.cpp
     switching/ScreenLayout.cpp
     switching/ScreenSwitchArbiter.cpp)
 
