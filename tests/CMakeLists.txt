@@ -5,6 +5,10 @@
 
 add_executable(hidswitch_core_tests DoctestMain.cpp)
 
+# Test-support headers (fakes, sample data) are included by path from the tests
+# directory, so that a fake reads as `fakes/FakeX.hpp` wherever it is used.
+target_include_directories(hidswitch_core_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+
 target_link_libraries(hidswitch_core_tests PRIVATE
     hidswitch::doctest
     hidswitch::core
@@ -26,3 +30,4 @@ hidswitch_add_test_suite(NAME input.hotkeys SOURCE core/input/HotkeyRegistryTest
 hidswitch_add_test_suite(NAME input.pointer SOURCE core/input/PointerMovementTest.cpp)
 hidswitch_add_test_suite(NAME switching.arbiter SOURCE core/switching/ScreenSwitchArbiterTest.cpp)
 hidswitch_add_test_suite(NAME switching.desktop-strategy SOURCE core/switching/DesktopSwitchStrategyTest.cpp)
+hidswitch_add_test_suite(NAME config.repository SOURCE core/config/ConfigurationRepositoryTest.cpp)
